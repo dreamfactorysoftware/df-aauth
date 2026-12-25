@@ -240,7 +240,7 @@ Exactly one element per page carries `data-aauth-state`, with one of these value
 
 | value      | when |
 |------------|------|
-| `code`     | no / unknown / expired code; shows the code entry form |
+| `code`     | no / unknown / expired code; shows the code entry form (status 404 and only the message while agent sign-in is off) |
 | `signin`   | the pending request is valid, nobody is signed in (or after "Not you?") |
 | `identity` | signed in, pending kind `person` |
 | `consent`  | signed in, pending kind `auth` |
