@@ -3,6 +3,15 @@
 All notable changes to `dreamfactory/df-aauth` are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow semantic versioning.
 
+## [Unreleased]
+
+### Changed
+- The consent and grants pages have DreamFactory's December 2026 look, light and dark, with the
+  wordmark drawn in the page. They work with or without the redesigned admin app.
+- A request reads top to bottom as one line: the agent, the API it wants access to with the scopes,
+  and the person it acts for. The outcome page also names the API.
+- While agent sign-in is off, the page says so and does not show the code form.
+
 ## [0.1.0] - 2026-11-18
 
 First release, shipped with DreamFactory 7.8.0. Commercial (Gold). Requires DreamFactory 7.8 or

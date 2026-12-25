@@ -8,19 +8,21 @@
   var closed = card.querySelector('[data-aauth-closed]');
   var heading = card.querySelector('[data-aauth-closed-heading]');
   var closedText = card.querySelector('[data-aauth-closed-text]');
-  var badge = card.querySelector('[data-aauth-badge]');
+  var light = card.querySelector('[data-aauth-closed] .led');
+  var request = card.querySelector('[data-aauth-request]');
   var stopped = false;
   var errors = 0;
   var MAX_ERRORS = 5;
 
-  // Swap the waiting card for the outcome: the agent's tile with a badge, a heading, and a line
-  // only when something went wrong (the line is hidden while empty).
-  function stop(state, title, text, mark) {
+  // Swap the waiting heading for the outcome, with a line only when something went wrong (the line
+  // is hidden while empty). The light says how it went.
+  function stop(state, title, text, approved) {
     stopped = true;
     card.setAttribute('data-aauth-state', state);
     if (heading) heading.textContent = title;
     if (closedText) closedText.textContent = text;
-    if (badge) badge.setAttribute('class', 'badge' + (mark ? ' ' + mark : ''));
+    if (light) light.setAttribute('class', approved ? 'led ok' : 'led bad');
+    if (request && approved) request.classList.add('approved');
     if (wait) wait.hidden = true;
     if (live) live.hidden = true;
     if (closed) closed.hidden = false;
@@ -28,13 +30,13 @@
 
   function finish(approved) {
     card.setAttribute('data-aauth-result', approved ? 'approved' : 'denied');
-    stop('done', approved ? 'Approved' : 'Denied', '', approved ? 'ok' : 'no');
+    stop('done', approved ? 'Approved' : 'Denied', '', approved);
   }
 
   function failed() {
     errors++;
     if (errors >= MAX_ERRORS) {
-      stop('error', 'Something went wrong', 'This page lost contact with DreamFactory. Check the agent, then close this tab.');
+      stop('error', 'Connection lost', 'Check the agent for the result.');
       return;
     }
     setTimeout(tick, 3000);

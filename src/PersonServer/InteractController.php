@@ -448,7 +448,7 @@ class InteractController
             $refresh = $approved ? $callback : $this->withQuery($callback, 'error', 'access_denied');
         }
 
-        return View::page('done', $this->base($request) + $this->agentIdentity($p) + [
+        return View::page('done', $this->base($request) + $this->agentIdentity($p) + $this->resourceInfo($p) + [
             'heading' => $this->agentName($p),
             'approved' => $approved,
             'refresh' => $refresh,
@@ -520,7 +520,7 @@ class InteractController
             'agentSub' => (string)($p['agent']['sub'] ?? ''),
             'agentHost' => (string)parse_url((string)($p['agent']['iss'] ?? ''), PHP_URL_HOST),
             'agentNamed' => $named,
-            // verified iss + sub, so a third-party agent can't borrow the DreamFactory gear by its name
+            // by its verified iss + sub, not its name: only our own Playground shows the DreamFactory mark
             'agentPlayground' => AgentProvider::isPlayground($p['agent']['iss'] ?? null, $p['agent']['sub'] ?? null),
         ];
     }
