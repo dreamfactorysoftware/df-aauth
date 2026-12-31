@@ -25,7 +25,8 @@ final class GrantsPageTest extends TestCase
                 $r->setLaravelSession($session);
                 $page = $method === 'GET' ? $c->show($r) : $c->submit($r);
                 $this->assertSame(404, $page->getStatusCode());
-                $this->assertMatchesRegularExpression('/data-aauth-error>.*?<\/svg>Agent sign-in is not available\.<\/p>/s', (string)$page->getContent());
+                $this->assertMatchesRegularExpression('/data-aauth-error>.*?<\/svg>Agent sign-in is not available\.<\/h1>/s', (string)$page->getContent());
+                $this->assertStringNotContainsString('<form', (string)$page->getContent(), 'nothing to fill in');
             }
         }
     }

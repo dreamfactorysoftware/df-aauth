@@ -98,8 +98,8 @@ On the grants page the same flow ends at `/aauth/grants`.
   "re-enter your password to approve" (max-age) rule is not offered, because the admin app has no
   way to force a fresh login.
 - **The admin app must be served on the issuer origin**, at `/dreamfactory/dist/` by default
-  (`DF_AAUTH_SSO_LOGIN_PATH` changes the path). The consent pages already load their fonts and logo
-  from there.
+  (`DF_AAUTH_SSO_LOGIN_PATH` changes the path). The consent pages already load their fonts and
+  favicon from there.
 - **Scopes follow DreamFactory roles.** An SSO user can approve a scope only when their shadow user
   holds the role (default role of the login service, or its role mapping).
 - **JavaScript is required** on the landing page (it moves the token out of the fragment).

@@ -8,7 +8,7 @@ use DreamFactory\Core\AAuth\Support\Users;
 
 /**
  * The consent pages: the DOM contract agent/person.mjs and the e2e rely on (agent/README.md), the
- * brand (gear wordmark, never an agent-supplied logo) and escaping of agent-supplied text.
+ * brand (inline wordmark, never an agent-supplied logo) and escaping of agent-supplied text.
  */
 final class ConsentViewTest extends TestCase
 {
@@ -62,6 +62,9 @@ final class ConsentViewTest extends TestCase
         $this->assertMatchesRegularExpression('/<button class="primary" type="submit" name="decision" value="allow">/', $html);
         $this->assertStringNotContainsString('autofocus', $html);
 
+        // Who asks for what on whose behalf, in that order, before the buttons.
+        $this->assertMatchesRegularExpression('/<h1 class="agent-name">Acme Reports<\/h1>.*<span>wants access to<\/span> DreamFactory<\/p>.*sales\.read.*<span>as<\/span> Jordan Lee<\/p>.*value="deny"/s', $html);
+
         // Nothing grantable: Allow is a plain disabled button and Deny becomes the primary action.
         $blocked = View::render('consent', $this->base(['attrs' => ' data-aauth-state="consent"', 'anyGrantable' => false,
             'scopes' => [['scope' => 'sales.refund', 'description' => 'Update order status', 'grantable' => false]]]));
@@ -70,7 +73,7 @@ final class ConsentViewTest extends TestCase
         $this->assertStringNotContainsString('name="always"', $blocked);
     }
 
-    public function testEveryStateRendersOneCardWithTheGearWordmark(): void
+    public function testEveryStateRendersOneCardWithTheWordmark(): void
     {
         $pages = [
             'code' => ['attrs' => ' data-aauth-state="code"', 'code' => null],
@@ -83,10 +86,13 @@ final class ConsentViewTest extends TestCase
         foreach ($pages as $template => $vars) {
             $html = View::render($template, $this->base($vars));
             $this->assertSame([$template], $this->scan($html)['states'], $template);
-            $this->assertStringContainsString('src="/dreamfactory/dist/assets/img/logo.png"', $html, $template);
+            $this->assertSame(1, substr_count($html, '<svg class="logo"'), $template);
+            $this->assertStringContainsString('role="img" aria-label="DreamFactory"', $html, $template);
             $this->assertStringContainsString('href="/dreamfactory/dist/favicon.ico"', $html, $template);
-            $this->assertStringNotContainsString('Logo-dreamfactory-purple-grey', $html, $template);
-            $this->assertSame(1, preg_match_all('/<img\b/i', $html), "$template: the wordmark is the only image");
+            $this->assertDoesNotMatchRegularExpression('/<img\b|assets\/img\//i', $html, "$template: no image files, so the pages work next to any version of the admin app");
+            foreach (['Figtree/figtree-1.woff2', 'JetBrainsMono/jetbrains-mono-1.woff2'] as $font) {
+                $this->assertStringContainsString("url('/dreamfactory/dist/assets/fonts/$font')", $html, $template);
+            }
         }
         $signin = View::render('signin', $this->base(['attrs' => ' data-aauth-state="signin"', 'canDeny' => true]));
         foreach (['name="email"', 'name="password"', 'name="decision" value="deny"'] as $needle) {
@@ -103,13 +109,18 @@ final class ConsentViewTest extends TestCase
         $done = View::render('done', $this->base(['attrs' => ' data-aauth-state="done"', 'approved' => true]));
         $this->assertStringNotContainsString('close this tab', $done);
         $this->assertStringContainsString('<span class="code"', $done);
+        $this->assertStringContainsString('class="led ok"', $done);
+        $this->assertStringContainsString('<span>access to</span> DreamFactory', $done);
+        $denied = View::render('done', $this->base(['attrs' => ' data-aauth-state="done"', 'approved' => false]));
+        $this->assertStringContainsString('class="led bad"', $denied);
+        $this->assertMatchesRegularExpression('/<h1[^>]*>.*Denied<\/h1>/', $denied);
         $next = View::render('next', $this->base(['attrs' => ' data-aauth-state="next"', 'script' => true]));
-        foreach (['data-aauth-wait', 'data-aauth-closed', 'data-aauth-closed-text', 'data-aauth-badge', '/aauth/assets/interact.js'] as $needle) {
+        foreach (['data-aauth-wait', 'data-aauth-closed', 'data-aauth-closed-heading', 'data-aauth-closed-text', '/aauth/assets/interact.js'] as $needle) {
             $this->assertStringContainsString($needle, $next);
         }
     }
 
-    public function testOnlyThePlaygroundGetsTheGear(): void
+    public function testOnlyThePlaygroundGetsTheMark(): void
     {
         $this->assertTrue(AgentProvider::isPlayground(self::ISSUER, self::PLAYGROUND));
         $this->assertFalse(AgentProvider::isPlayground('https://evil.example', self::PLAYGROUND));
@@ -117,10 +128,7 @@ final class ConsentViewTest extends TestCase
         $this->assertFalse(AgentProvider::isPlayground(null, null));
 
         $own = View::render('signin', $this->base(['heading' => 'DreamFactory Playground', 'agentSub' => self::PLAYGROUND, 'agentPlayground' => true]));
-        $this->assertStringContainsString('class="tile tile-df"', $own);
-        // the brand mark (gear + database: two paths), not the hollow spinner cog
-        $this->assertSame(2, substr_count($own, '<path fill="#ff8c5a"'));
-        $this->assertStringNotContainsString('M35.2618', $own);
+        $this->assertMatchesRegularExpression('/<span class="tile tile-df" aria-hidden="true"><svg viewBox="0 0 19\.63 22\.1"/', $own);
 
         // a third-party agent calling itself "DreamFactory Playground" gets a plain monogram
         $impostor = View::render('signin', $this->base(['heading' => 'DreamFactory Playground', 'agentSub' => 'aauth:pg@evil.example']));

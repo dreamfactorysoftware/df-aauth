@@ -1,5 +1,8 @@
 <?php if (!empty($agentSub)): ?>
+<div class="request">
 <?php include __DIR__ . '/_agent.php'; ?>
+<?php include __DIR__ . '/_resource.php'; ?>
+</div>
 <?php else: ?>
 <h1><?= $e($heading) ?></h1>
 <?php endif; ?>

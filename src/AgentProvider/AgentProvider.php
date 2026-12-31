@@ -22,7 +22,7 @@ final class AgentProvider
 
     /**
      * Is this verified agent identity DreamFactory's own Playground? Only then do the consent pages
-     * show the DreamFactory gear for it; any other agent gets a plain monogram, whatever it calls itself.
+     * show the DreamFactory mark for it; any other agent gets a plain monogram, whatever it calls itself.
      */
     public static function isPlayground(?string $iss, ?string $sub): bool
     {

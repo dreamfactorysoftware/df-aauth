@@ -9,149 +9,156 @@
 <title><?= $e($title ?? 'DreamFactory') ?></title>
 <link rel="icon" href="/dreamfactory/dist/favicon.ico">
 <style>
-@font-face{font-family:Inter;font-style:normal;font-weight:100 900;font-display:swap;src:url('/dreamfactory/dist/assets/fonts/Inter/Inter-VariableFont_slnt,wght.ttf') format('truetype')}
-/* The admin's --df-* tokens (df-admin-interface styles.scss), light then dark. --btn is the platform's
-   filled primary: navy in light (DF's login page, the admin's Approve); in dark a deeper accent so the
-   white label clears AA. */
-:root{color-scheme:light;--bg:#f5f5f7;--surface:#fff;--surface-2:rgba(0,0,0,.04);--hover:rgba(0,0,0,.04);--text:rgba(0,0,0,.87);--text-2:rgba(0,0,0,.7);--muted:rgba(0,0,0,.55);--faint:rgba(0,0,0,.4);--line:rgba(0,0,0,.12);--line-2:rgba(0,0,0,.08);--accent:#5c5699;--accent-strong:#423c89;--accent-ink:#fff;--btn:#0f0761;--btn-hover:#29227a;--accent-soft:rgba(92,86,153,.1);--link:#5c5699;--danger:#b3261e;--danger-soft:rgba(179,38,30,.08);--danger-border:rgba(179,38,30,.35);--success:#1a7f37;--success-soft:rgba(26,127,55,.1);--radius:8px;--radius-sm:6px;--mono:'SFMono-Regular',ui-monospace,'JetBrains Mono',Menlo,Consolas,monospace;--ease:cubic-bezier(.2,0,0,1)}
-@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#121118;--surface:#1c1b21;--surface-2:rgba(255,255,255,.06);--hover:rgba(255,255,255,.06);--text:rgba(255,255,255,.9);--text-2:rgba(255,255,255,.7);--muted:rgba(255,255,255,.55);--faint:rgba(255,255,255,.4);--line:rgba(255,255,255,.1);--line-2:rgba(255,255,255,.08);--accent:#7571a9;--accent-strong:#908cba;--accent-ink:#fff;--btn:#6a66a0;--btn-hover:#7571a9;--accent-soft:rgba(144,140,186,.16);--link:#a9a5d6;--danger:#ff8a80;--danger-soft:rgba(220,53,69,.14);--danger-border:rgba(220,53,69,.45);--success:#4ade80;--success-soft:rgba(74,222,128,.14)}}
+/* The admin app's own font files; without them the system fonts are used. */
+@font-face{font-family:Figtree;font-weight:300 900;font-display:swap;src:url('/dreamfactory/dist/assets/fonts/Figtree/figtree-1.woff2') format('woff2')}
+@font-face{font-family:'JetBrains Mono';font-weight:100 800;font-display:swap;src:url('/dreamfactory/dist/assets/fonts/JetBrainsMono/jetbrains-mono-1.woff2') format('woff2')}
+/* The admin app's --df-* tokens (df-admin-interface src/styles/_tokens.scss), light then dark.
+   Colour means a state: green allowed, orange denied or failed, amber waiting. */
+:root{color-scheme:light;--bg:#f0f0ef;--surface:#fafafa;--surface-2:#e9e9e7;--field:#fff;--hover:rgba(20,20,20,.045);--text:#141414;--text-2:#5c5c59;--faint:#666662;--line:#d4d4d0;--line-2:#e4e4e0;--line-strong:#898984;--btn-hover:#34342f;--btn-ink:#fff;--danger:#bf380a;--danger-border:rgba(255,79,18,.45);--led-on:#17b35c;--led-open:#ff4f12;--led-busy:#e0b12a;--led-off:#b9b9b4;--led-housing:#dcdcd8;--font:Figtree,system-ui,-apple-system,'Segoe UI',sans-serif;--mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#141414;--surface:#1e1e1c;--surface-2:#262624;--field:#1a1a18;--hover:rgba(255,255,255,.05);--text:#fff;--text-2:#a9a9a4;--faint:#9e9e99;--line:#34342f;--line-2:#2a2a27;--line-strong:#6e6e69;--btn-hover:#d4d4d0;--btn-ink:#141414;--danger:#ff7a4a;--danger-border:rgba(255,79,18,.5);--led-on:#3ddc84;--led-off:#4a4a45;--led-housing:#2e2e2b}}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--text);font:400 14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--bg);color:var(--text);font:400 14px/1.45 var(--font);-webkit-font-smoothing:antialiased}
 main{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:32px 16px}
-.card{width:100%;max-width:400px;background:var(--surface);border:1px solid var(--line-2);border-radius:var(--radius);padding:24px}
-.card.wide{max-width:600px}
-code,.mono{font-family:var(--mono)}
-h1{font-size:20px;line-height:1.3;letter-spacing:-.011em;font-weight:600;margin:0;overflow-wrap:anywhere}
-p{margin:0}
-.muted{color:var(--muted)}
+.card{width:100%;max-width:440px;background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:0 24px 24px}
+.card.wide{max-width:640px}
+h1,h2,p,ul{margin:0;padding:0;font-weight:400}
+h1{font-size:24px;line-height:1.2;letter-spacing:-.02em;text-wrap:balance}
+code,.mono{font-family:var(--mono);font-variant-ligatures:none}
+ul{list-style:none}
+svg{display:block;flex:none}
+.muted{color:var(--text-2)}
 [hidden]{display:none!important}
 
 /* top row: the wordmark, and the code the person matches against the agent's */
-.top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:30px;margin:0 0 24px}
-.logo{display:block;height:22px;width:auto}
-.code{font:600 16px/1 var(--mono);letter-spacing:.06em;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-sm);padding:6px 8px 6px 10px;white-space:nowrap}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;height:52px;margin:0 -24px 24px;padding:0 24px;border-bottom:1px solid var(--line-2)}
+.logo{height:18px;width:auto;fill:currentColor}
+.code{color:var(--text-2);white-space:nowrap}
+.code code{margin-left:4px;font-size:13px;color:var(--text)}
 
-/* who is asking: tile, name, verified id, and its own words */
-.agent{display:flex;align-items:center;gap:14px}
-.agent-text{min-width:0}
-.agent-id{font:12px/1.45 var(--mono);color:var(--muted);margin-top:3px;overflow-wrap:anywhere}
-.agent-id code{font:inherit}
-h1.agent-id-only{font:600 15px/1.4 var(--mono);letter-spacing:0}
+/* the request, read down one line: this agent, wants access to this API, as this person */
+.node{position:relative;display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:16px;padding-bottom:28px}
+.node:last-child{padding-bottom:0}
+.node:not(:last-child)::before{content:'';position:absolute;left:20px;top:40px;bottom:0;border-left:1px dashed var(--line-strong)}
+.node-text{align-self:center;min-width:0;overflow-wrap:anywhere}
+.tile,.avatar{position:relative;display:grid;place-items:center;width:40px;height:40px;border:1px solid var(--line-strong);border-radius:2px;background:var(--field);font-size:18px;line-height:1;user-select:none}
+.tile svg{height:18px;fill:currentColor}
+.avatar{border-radius:50%;font-size:15px}
+.agent-name{font-size:22px;line-height:1.2;letter-spacing:-.02em}
+.agent-name.mono{font-size:15px;line-height:1.4;letter-spacing:0}
+.id{margin-top:2px;font-size:13px;color:var(--text-2);overflow-wrap:anywhere}
+.id code{font-size:12px}
 .host{display:inline-block;max-width:100%}
-.tile{flex:none;display:inline-grid;place-items:center;width:44px;height:44px;border-radius:var(--radius);background:var(--surface-2);border:1px solid var(--line-2);color:var(--text-2);font-weight:600;font-size:18px;line-height:1;user-select:none}
-.tile svg{display:block;width:30px;height:30px}
-blockquote.why{margin:14px 0 0 58px;padding:1px 0 1px 12px;border-left:2px solid var(--line);color:var(--text-2);white-space:pre-wrap;overflow-wrap:anywhere}
+.why{margin:8px 0 0;white-space:pre-wrap}
+.why::before{content:open-quote}
+.why::after{content:close-quote}
+.does{font-size:16px;line-height:1.35;overflow-wrap:anywhere}
+.does span:first-child:not(.host){color:var(--text-2)}
 
-/* what it wants: the resource, and the scopes on it */
-.panel{border:1px solid var(--line);border-radius:var(--radius);margin:20px 0 0;overflow:hidden}
-.panel-head{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--surface-2);border-bottom:1px solid var(--line-2)}
-.panel-head:last-child{border-bottom:0}
-.panel-head svg{flex:none;color:var(--muted)}
-.res{min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px}
-.res b{font-weight:600}
-.res code{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
-ul.scopes{list-style:none;margin:0;padding:0}
-ul.scopes li+li{border-top:1px solid var(--line-2)}
-ul.scopes label{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;cursor:pointer}
-ul.scopes li.yes label:hover{background:var(--hover)}
-ul.scopes li.no label{cursor:default}
-.scope-text{min-width:0;display:flex;flex-direction:column;gap:2px}
-.scope-text .d{font-weight:500}
-.scope-text code{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
-ul.scopes li.no .d{color:var(--muted)}
-.lacks{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:12px;font-weight:500;color:var(--danger)}
-.lacks svg{flex:none}
-input[type=checkbox]{flex:none;width:16px;height:16px;margin:2px 0 0;accent-color:var(--accent);cursor:inherit}
-.check{display:inline-flex;gap:10px;align-items:center;margin:16px 0 0;cursor:pointer}
-.check input{margin:0}
+/* the API as a port: the line runs into the socket, and is plugged in once approved */
+.socket{width:32px;margin:7px 4px;overflow:visible;fill:none;stroke:var(--line-strong)}
+.plug{display:none;fill:currentColor;stroke:none}
+.node:has(+.node>.socket)::before{bottom:-8px}
+.node:has(>.socket)::before{top:33px}
+
+/* what the access covers */
+.scopes{margin:12px 0 0;border-top:1px solid var(--line)}
+.scopes li{border-bottom:1px solid var(--line-2)}
+.scopes li:last-child{border-bottom-color:var(--line)}
+.scopes label{display:flex;gap:12px;padding:12px 0;cursor:pointer}
+.scopes li.no label{cursor:default}
+.scope-text{min-width:0;display:grid;gap:2px}
+.scope-text code{font-size:12px;color:var(--text-2)}
+.scopes li.no .d{color:var(--text-2)}
+.lacks{font-size:13px;color:var(--danger)}
+input[type=checkbox]{appearance:none;flex:none;display:grid;place-items:center;width:18px;height:18px;margin:1px 0 0;border:1px solid var(--line-strong);border-radius:2px;background:var(--field);cursor:inherit}
+input[type=checkbox]:checked{border-color:var(--text);background:var(--text)}
+input[type=checkbox]:checked::before{content:'';width:10px;height:10px;background:var(--btn-ink);clip-path:polygon(12% 45%,0 57%,38% 94%,100% 20%,88% 9%,37% 70%)}
+input[type=checkbox]:disabled{border-color:var(--line);background:none}
+@media (forced-colors:active){input[type=checkbox]{appearance:auto}}
 
 /* who is answering */
-.person{display:flex;align-items:center;gap:12px;min-width:0}
-.panel .person{padding:12px 14px}
-.avatar{flex:none;display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--accent-soft);color:var(--accent-strong);font-weight:600;font-size:13px;user-select:none}
-.who{flex:1;min-width:0;display:flex;flex-direction:column}
-.who b{font-weight:500;overflow-wrap:anywhere}
-.who span{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
-.footer{margin:20px 0 0;padding:16px 0 0;border-top:1px solid var(--line-2)}
+.who{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}
+.who>div{min-width:0}
+.who .id{margin-top:0}
 
 /* actions */
-.actions{display:flex;gap:8px;justify-content:flex-end;align-items:center;margin:20px 0 0}
-.footer .actions{margin-top:16px}
-.actions button{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-button{font:500 14px/1 Inter,system-ui,sans-serif;height:40px;padding:0 18px;border-radius:var(--radius-sm);border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer;transition:background-color .15s var(--ease),border-color .15s var(--ease)}
-button:hover{background:var(--hover)}
-button.primary{background:var(--btn);border-color:var(--btn);color:var(--accent-ink)}
+.footer{margin:24px -24px 0;padding:16px 24px 0;border-top:1px solid var(--line-2)}
+.check{display:inline-flex;align-items:center;gap:12px;min-height:24px;margin-bottom:16px;cursor:pointer}
+.check input{margin:0}
+.actions{display:flex;gap:8px}
+.actions button{flex:1 1 0;min-width:fit-content}
+button{height:44px;padding:0 20px;border:1px solid var(--line-strong);border-radius:2px;background:none;color:var(--text);font:500 12px/1 var(--mono);text-transform:uppercase;white-space:nowrap;cursor:pointer;transition:background-color .1s,border-color .1s}
+button:hover{background:var(--hover);border-color:var(--text)}
+button.primary{background:var(--text);border-color:var(--text);color:var(--btn-ink)}
 button.primary:hover{background:var(--btn-hover);border-color:var(--btn-hover)}
-button.link{flex:none;height:auto;border:0;background:none;padding:4px 2px;color:var(--link)}
-button.link:hover{background:none;text-decoration:underline;text-underline-offset:3px}
-button[disabled]{opacity:.45;cursor:not-allowed}
-button.primary[disabled],button.primary[disabled]:hover{background:var(--btn);border-color:var(--btn)}
 button.full{width:100%}
-.deny-row{display:flex;justify-content:center;margin:16px 0 0}
-.sso-row{margin:10px 0 0}
-:focus-visible{outline:none;box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--accent);border-radius:var(--radius-sm)}
-input[type=checkbox]:focus-visible{border-radius:3px}
+button.link{flex:none;padding:0 8px;margin-right:-8px;border-color:transparent}
+button.link:hover{border-color:transparent}
+button[disabled],button[disabled]:hover{border-color:var(--line);background:none;color:var(--faint);cursor:not-allowed}
+.deny-row{display:flex;justify-content:center;margin:8px 0 -8px}
+.deny-row button.link{margin:0}
+.sso-row{margin:8px 0 0}
+:focus-visible{outline:2px solid var(--text);outline-offset:2px}
 
 /* forms */
-form.fields{margin:20px 0 0}
-.field{display:block;margin:0 0 14px}
-.field>span{display:block;font-size:13px;font-weight:500;color:var(--text-2);margin:0 0 6px}
-input[type=text],input[type=email],input[type=password],.field select{display:block;width:100%;height:40px;padding:0 12px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--surface);color:var(--text);font:inherit;transition:border-color .15s var(--ease)}
-input[type=text]:hover,input[type=email]:hover,input[type=password]:hover,.field select:hover{border-color:var(--faint)}
-input[type=text]:focus,input[type=email]:focus,input[type=password]:focus,.field select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.request+.fields{margin-top:28px}
+h1+.fields,.error+.fields{margin-top:24px}
+.field{display:block;margin:0 0 16px}
+.field>span{display:block;margin:0 0 6px;color:var(--text-2)}
+input[type=text],input[type=email],input[type=password],select{display:block;width:100%;height:44px;padding:0 14px;border:1px solid var(--line-strong);border-radius:2px;background:var(--field);color:var(--text);font:inherit;font-size:16px}
+input[type=text]:hover,input[type=email]:hover,input[type=password]:hover,select:hover{border-color:var(--text)}
+input[type=text]:focus,input[type=email]:focus,input[type=password]:focus,select:focus{outline:none;border-color:var(--text);box-shadow:inset 0 0 0 1px var(--text)}
 input::placeholder{color:var(--faint)}
-input.code-input{height:56px;font:600 24px/1 var(--mono);letter-spacing:.12em;text-align:center;text-transform:uppercase;padding:0 0 0 .12em}
-input.code-input::placeholder{letter-spacing:.12em}
-.field+button.full{margin-top:6px}
+input.code-input{height:64px;margin:0 0 16px;padding:0;font:400 26px/1 var(--mono);letter-spacing:.08em;text-align:center;text-transform:uppercase}
 
-/* errors and states */
-.error{display:flex;gap:10px;align-items:flex-start;margin:16px 0 0;padding:10px 12px;border:1px solid var(--danger-border);border-radius:var(--radius-sm);background:var(--danger-soft);color:var(--danger);font-size:13px;font-weight:500}
-.error svg{flex:none;margin-top:1px}
-.wait{display:flex;align-items:center;gap:12px;padding:14px;color:var(--text-2)}
-.spinner{flex:none;width:18px;height:18px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:spin .9s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-.result{display:flex;flex-direction:column;align-items:center;text-align:center;padding:12px 0 4px}
-.result h1{margin:18px 0 4px}
-.result p:empty{display:none}
-.mark{position:relative;display:inline-block}
-.mark .tile{width:56px;height:56px;font-size:22px}
-.mark .tile svg{width:38px;height:38px}
-.badge{position:absolute;right:-7px;bottom:-7px;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;border:2px solid var(--surface);color:#fff}
-.badge.ok{background:var(--success)}
-.badge.no{background:var(--danger)}
-.badge.ok .i-no,.badge.no .i-ok,.badge:not(.ok):not(.no){display:none}
-@media (prefers-color-scheme:dark){.badge{color:#121118}}
+/* messages and states */
+.error{display:flex;gap:12px;align-items:flex-start;margin:0 0 24px;padding:11px 16px;border:1px solid var(--danger-border);border-radius:4px}
+h1+.error{margin:16px 0 0}
+.request+.error{margin:28px 0 0}
+.led{width:18px;margin-top:6px;fill:var(--led-housing)}
+.led .lk,.led .ac{fill:var(--led-off)}
+.led.bad .lk{fill:var(--led-open)}
+.led.busy .ac{fill:var(--led-busy);animation:act 1s infinite}
+@keyframes act{0%,55%{opacity:1}56%,100%{opacity:.2}}
+.led.ok .lk{fill:var(--led-on)}
+.state{display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:16px;align-items:center;font-size:28px}
+.state .led{width:32px;margin:2px 4px 0}
+.note{margin:8px 0 0 56px;color:var(--text-2)}
+.note:empty{display:none}
+.state+.request,[role=status]+.request{margin-top:24px;padding-top:24px;border-top:1px solid var(--line-2)}
+:is(.state,[role=status])+.request .agent-name:not(.mono){font-size:18px}
+.approved .plug{display:block}
+.approved .node::before{border-left:1px solid var(--text)}
 
 /* /aauth/grants */
-.grant-list{list-style:none;margin:20px 0 0;padding:0;border:1px solid var(--line);border-radius:var(--radius)}
-.grant-list li{display:grid;grid-template-columns:36px minmax(0,1fr) auto;column-gap:14px;align-items:start;padding:14px}
-.grant-list li+li{border-top:1px solid var(--line-2)}
-.grant-list .tile{width:36px;height:36px;font-size:15px}
-.grant-list .tile svg{width:24px;height:24px}
-.grant-main{flex:1;min-width:0}
-.grant-main b{font-weight:600;overflow-wrap:anywhere}
-.grant-on{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0;margin-top:8px;font-size:13px;color:var(--text-2)}
-.grant-on svg{flex:none;color:var(--muted)}
-.chip{display:inline-block;max-width:100%;overflow-wrap:anywhere;font:12px/1.5 var(--mono);padding:1px 7px;border-radius:var(--radius-sm);background:var(--surface-2);border:1px solid var(--line-2);color:var(--text-2)}
-.grant-list button{height:32px;padding:0 12px;font-size:13px}
-.grant-list button[value=revoke]{color:var(--danger);border-color:var(--danger-border)}
-.grant-list button[value=revoke]:hover{background:var(--danger-soft)}
-.empty{margin:20px 0 0;padding:20px;border:1px dashed var(--line);border-radius:var(--radius);text-align:center;color:var(--muted)}
-.signed{margin:16px 0 0}
+.signed{display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:16px;align-items:center;margin-top:20px}
+.grant-list{margin:24px 0 0;border-top:1px solid var(--line)}
+.grant-list li{display:grid;grid-template-columns:40px minmax(0,1fr) auto;column-gap:16px;padding:20px 0;border-bottom:1px solid var(--line-2)}
+.grant-list li:last-child{padding-bottom:0;border-bottom:0}
+.grant-main{min-width:0;overflow-wrap:anywhere}
+.grant-main .agent-name:not(.mono){font-size:18px}
+.grant-main .does{margin-top:10px;font-size:14px}
+.granted{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.chip{padding:2px 6px;border-radius:2px;background:var(--surface-2);font-size:12px;overflow-wrap:anywhere}
+.grant-list button{height:34px;padding:0 14px}
+.empty{margin:24px 0 0;padding:24px 0 0;border-top:1px solid var(--line);color:var(--text-2)}
 
 @media (max-width:480px){
-  main{place-items:start center;padding:16px}
-  .card{padding:20px}
-  .top{margin-bottom:20px}
-  blockquote.why{margin-left:0}
-  .footer .actions{display:grid;grid-template-columns:minmax(96px,auto) minmax(0,1fr)}
-  .grant-list li{grid-template-columns:36px minmax(0,1fr)}
+  main{display:block;padding:0}
+  .card{max-width:none;padding:0 20px 24px;border:0;background:none}
+  .top,.footer{margin-left:-20px;margin-right:-20px;padding-left:20px;padding-right:20px}
+  .node,.signed,.state{column-gap:12px}
+  .state{font-size:26px}
+  .note{margin-left:52px}
+  .grant-list li{grid-template-columns:40px minmax(0,1fr);column-gap:12px}
   .grant-list form{grid-column:2;margin-top:12px}
+  .grant-list button{height:44px}
+  .check{min-height:44px;margin:-8px 0 8px}
 }
 @media (prefers-reduced-motion:reduce){
-  .spinner{animation-duration:2.4s}
-  button,input{transition:none}
+  .led .ac{animation:none!important}
+  button{transition:none}
 }
 </style>
 </head>
@@ -159,8 +166,8 @@ input.code-input::placeholder{letter-spacing:.12em}
 <main>
 <div class="card<?= !empty($wide) ? ' wide' : '' ?>"<?= $attrs ?? '' ?>>
 <div class="top">
-<img class="logo" src="/dreamfactory/dist/assets/img/logo.png" alt="DreamFactory" width="122" height="22">
-<?php if (!empty($code)): ?><span class="code" aria-label="Code <?= $e($code) ?>"><?= $e($code) ?></span><?php endif; ?>
+<?php include __DIR__ . '/_logo.php'; ?>
+<?php if (!empty($code)): ?><span class="code">Code <code><?= $e($code) ?></code></span><?php endif; ?>
 </div>
 <?= $content ?>
 </div>

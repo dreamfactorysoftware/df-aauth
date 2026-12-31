@@ -1,12 +1,12 @@
-<div data-aauth-live>
+<?php $statusHeading = true; ?>
+<div role="status">
+<h1 class="state" data-aauth-live data-aauth-wait><?= $led('busy') ?>Waiting for the agent</h1>
+<div data-aauth-closed hidden>
+<h1 class="state"><?= $led('off') ?><span data-aauth-closed-heading>Done</span></h1>
+<p class="note" data-aauth-closed-text></p>
+</div>
+</div>
+<div class="request" data-aauth-request>
 <?php include __DIR__ . '/_agent.php'; ?>
-<div class="panel">
 <?php include __DIR__ . '/_resource.php'; ?>
-<div class="wait" data-aauth-wait role="status"><span class="spinner" aria-hidden="true"></span>Waiting for the agent</div>
-</div>
-</div>
-<div class="result" data-aauth-closed hidden>
-<span class="mark"><?= $tile($heading, !empty($agentPlayground)) ?><span class="badge" data-aauth-badge><svg class="i-ok" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><svg class="i-no" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></span></span>
-<h1 data-aauth-closed-heading>Done</h1>
-<p class="muted" data-aauth-closed-text></p>
 </div>
